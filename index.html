@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TweetSpace — Subscription Platform</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #F5F5F5;
+    min-height: 100vh;
+    color: #111;
+  }
+  #app {
+    max-width: 700px;
+    margin: 0 auto;
+    background: #fff;
+    min-height: 100vh;
+    padding: 0 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 12px;
+    border-bottom: 1px solid #E5E7EB;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #1a1a2e;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px; font-weight: 800;
+  }
+  .logo-text { font-weight: 800; font-size: 20px; color: #111; }
+  .header-right {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .win-badge {
+    font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; border: 1px solid;
+  }
+  .win-open  { background: #F0FDF4; color: #166534; border-color: #BBF7D0; }
+  .win-close { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+  .ist-clock { font-size: 12px; color: #6B7280; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #E0E7FF;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #3730A3;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid #E5E7EB;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    flex: 1; padding: 11px 0; background: none; border: none;
+    border-bottom: 2px solid transparent;
+    color: #6B7280; font-weight: 400; font-size: 14px; cursor: pointer;
+    transition: all .15s;
+  }
+  .tab-btn.active {
+    border-bottom-color: #1a1a2e;
+    color: #111; font-weight: 700;
+  }
+
+  /* Plan status bar */
+  .plan-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #F9FAFB; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .plan-bar-left { display: flex; align-items: center; gap: 8px; }
+  .plan-chip {
+    font-size: 12px; font-weight: 700; padding: 2px 10px;
+    border-radius: 20px; color: #fff;
+  }
+  .upg-alert {
+    font-size: 12px; font-weight: 600; color: #fff;
+    background: #DC2626; border: none; border-radius: 20px;
+    padding: 4px 14px; cursor: pointer;
+  }
+
+  /* Composer */
+  .composer {
+    border: 1px solid #E5E7EB; border-radius: 14px;
+    padding: 16px; margin-bottom: 20px; background: #fff;
+  }
+  .composer-inner { display: flex; gap: 12px; margin-bottom: 12px; }
+  .composer-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: #E0E7FF; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #3730A3;
+  }
+  textarea {
+    flex: 1; resize: none; border: none; outline: none;
+    font-size: 15px; color: #111; min-height: 72px;
+    background: transparent; font-family: inherit; width: 100%;
+  }
+  .composer-footer {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .char-count { font-size: 12px; color: #9CA3AF; }
+  .char-count.warn { color: #DC2626; }
+  .tweet-btn {
+    padding: 9px 22px; background: #1a1a2e; color: #fff;
+    border: none; border-radius: 20px; font-weight: 700;
+    font-size: 14px; cursor: pointer; transition: opacity .15s;
+  }
+  .tweet-btn:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+  /* Tweet cards */
+  .tweet-card {
+    border: 1px solid #E5E7EB; border-radius: 14px;
+    padding: 16px; margin-bottom: 10px; background: #fff;
+  }
+  .tweet-inner { display: flex; gap: 12px; }
+  .tweet-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #E0E7FF; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #3730A3;
+  }
+  .tweet-body { flex: 1; }
+  .tweet-meta {
+    display: flex; justify-content: space-between; margin-bottom: 6px;
+  }
+  .tweet-name { font-weight: 700; font-size: 14px; }
+  .tweet-time { font-size: 12px; color: #9CA3AF; }
+  .tweet-text { font-size: 14px; line-height: 1.55; color: #111; }
+  .tweet-actions {
+    display: flex; gap: 18px; margin-top: 10px;
+  }
+  .tweet-action {
+    font-size: 13px; color: #9CA3AF; background: none;
+    border: none; cursor: pointer;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center; padding: 48px 0; color: #9CA3AF;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty-text { font-size: 14px; }
+
+  /* Plans Grid */
+  .plans-header { margin-bottom: 20px; }
+  .plans-title { font-weight: 800; font-size: 21px; color: #111; margin-bottom: 4px; }
+  .plans-sub { font-size: 13px; color: #6B7280; }
+  .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .plan-card {
+    border-radius: 14px; padding: 18px 14px;
+    position: relative; border: 1.5px solid;
+    transition: transform .15s, box-shadow .15s;
+    cursor: pointer;
+  }
+  .plan-card:hover { transform: translateY(-2px); }
+  .plan-badge {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  .plan-active-tag {
+    position: absolute; top: 9px; right: 9px;
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .plan-name-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .plan-price { font-size: 26px; font-weight: 800; color: #111; margin-bottom: 6px; }
+  .plan-price span { font-size: 12px; font-weight: 400; color: #9CA3AF; }
+  .plan-limit-chip {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px;
+    border: 1px solid; margin-bottom: 12px;
+  }
+  .plan-features {
+    list-style: none; font-size: 12px; color: #6B7280; margin-bottom: 14px;
+  }
+  .plan-features li {
+    display: flex; align-items: flex-start; gap: 5px; margin-bottom: 5px;
+  }
+  .plan-features li .check { font-weight: 700; }
+  .upg-btn {
+    width: 100%; padding: 9px 0; color: #fff; border: none;
+    border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .plan-current-tag {
+    text-align: center; font-size: 13px; font-weight: 600;
+  }
+  .pay-info {
+    padding: 12px 16px; background: #F9FAFB;
+    border-radius: 12px; font-size: 12px; color: #6B7280; line-height: 1.7;
+  }
+
+  /* Billing */
+  .billing-title { font-weight: 800; font-size: 21px; color: #111; margin-bottom: 18px; }
+  .metrics-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 22px;
+  }
+  .metric-card {
+    background: #F9FAFB; border-radius: 10px; padding: 14px 16px;
+  }
+  .metric-label { font-size: 12px; color: #9CA3AF; margin-bottom: 4px; }
+  .metric-value { font-size: 24px; font-weight: 800; color: #111; }
+  .invoice-section-title {
+    font-weight: 700; font-size: 15px; color: #111; margin-bottom: 12px;
+  }
+  .invoice-card {
+    border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px; background: #fff;
+  }
+  .invoice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .invoice-field-label { font-size: 11px; color: #9CA3AF; margin-bottom: 2px; }
+  .invoice-field-value { font-size: 13px; font-weight: 600; color: #111; }
+  .invoice-email-notice {
+    margin-top: 14px; padding: 10px 12px;
+    background: #F0FDF4; border-radius: 8px;
+    font-size: 12px; color: #166534;
+  }
+
+  /* Overlay & Modal */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.55); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    background: #fff; border-radius: 18px;
+    max-width: 420px; width: 100%; padding: 26px;
+    border: 1px solid #E5E7EB;
+    max-height: 92vh; overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+  }
+  .modal-title { font-weight: 800; font-size: 17px; color: #111; }
+  .modal-sub { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+  .modal-close {
+    background: none; border: none; font-size: 20px; cursor: pointer; color: #9CA3AF;
+  }
+  .pay-status-banner {
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .pay-status-banner.closed { background: #FEF2F2; border: 1px solid #FECACA; }
+  .pay-status-banner.open   { background: #F0FDF4; border: 1px solid #BBF7D0; display:flex;align-items:center;gap:8px; }
+  .pay-status-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+  .pay-status-body  { font-size: 12px; line-height: 1.55; }
+  .pay-plan-row {
+    background: #F9FAFB; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pay-plan-name { font-weight: 700; font-size: 15px; color: #111; }
+  .pay-plan-sub  { font-size: 12px; color: #9CA3AF; }
+  .pay-plan-amt  { font-weight: 800; font-size: 20px; color: #111; }
+  .method-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+  .method-btn {
+    flex: 1; padding: 8px 0; border-radius: 8px;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+    transition: all .12s;
+  }
+  .method-btn.active { background: #1a1a2e; color: #fff; border: none; }
+  .method-btn.inactive { background: #F9FAFB; color: #6B7280; border: 1px solid #E5E7EB; }
+  .field-group { margin-bottom: 12px; }
+  .field-label { font-size: 12px; color: #9CA3AF; display: block; margin-bottom: 4px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  input[type="text"], input[type="password"] {
+    width: 100%; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid #E5E7EB; font-size: 14px;
+    background: #fff; color: #111; outline: none;
+    font-family: inherit; transition: border-color .15s;
+  }
+  input:focus { border-color: #9CA3AF; }
+  .pay-error {
+    font-size: 12px; color: #DC2626; margin-bottom: 10px;
+    padding: 8px 10px; background: #FEF2F2; border-radius: 6px;
+  }
+  .pay-action-btn {
+    width: 100%; padding: 11px 0; color: #fff; border: none;
+    border-radius: 10px; font-weight: 700; font-size: 14px;
+    margin-top: 4px;
+  }
+  .pay-action-btn.allowed { background: #1a1a2e; cursor: pointer; }
+  .pay-action-btn.blocked { background: #9CA3AF; cursor: not-allowed; }
+  .pay-secure-note {
+    text-align: center; font-size: 11px; color: #9CA3AF; margin-top: 10px;
+  }
+
+  /* Processing spinner */
+  .processing-box {
+    text-align: center; padding: 30px 0;
+  }
+  .processing-icon { font-size: 38px; margin-bottom: 14px; }
+  .processing-title { font-weight: 700; font-size: 16px; color: #111; margin-bottom: 6px; }
+  .processing-sub { font-size: 13px; color: #9CA3AF; margin-bottom: 18px; }
+  .progress-bar-track {
+    height: 4px; background: #F3F4F6; border-radius: 4px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: #1a1a2e; border-radius: 4px;
+    animation: progressFill 2.2s ease-in-out forwards;
+  }
+  @keyframes progressFill { from { width: 0% } to { width: 100% } }
+
+  /* Email modal specific */
+  .email-from-bar {
+    background: #1a1a2e; padding: 14px 18px; color: #fff;
+  }
+  .email-from-label { font-size: 11px; opacity: .6; margin-bottom: 3px; letter-spacing: 1px; }
+  .email-from-addr  { font-size: 13px; font-weight: 600; }
+  .email-subject-bar {
+    padding: 12px 18px; background: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .email-subject-label { font-size: 11px; color: #9CA3AF; margin-bottom: 3px; }
+  .email-subject-text  { font-size: 14px; font-weight: 600; color: #111; }
+  .email-body { padding: 18px; }
+  .email-body p { font-size: 13px; line-height: 1.65; color: #374151; margin-bottom: 12px; }
+  .email-inv-grid {
+    background: #F9FAFB; border-radius: 10px; padding: 14px; margin-bottom: 12px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .email-inv-key { font-size: 11px; color: #9CA3AF; margin-bottom: 2px; }
+  .email-inv-val { font-size: 12px; font-weight: 600; color: #111; }
+  .email-close-btn {
+    width: 100%; padding: 11px; background: #1a1a2e; color: #fff;
+    border: none; border-radius: 10px; font-weight: 600; font-size: 14px;
+    cursor: pointer; margin-top: 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    color: #fff; padding: 10px 24px; border-radius: 30px;
+    font-size: 14px; font-weight: 600; z-index: 999;
+    white-space: nowrap; pointer-events: none;
+    animation: fadeUp .3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ── Data ───────────────────────────────────────────────── */
+const PLANS = [
+  { id:"free",   name:"Free",   price:0,    limit:1,        color:"#6B7280", bg:"#F9FAFB", border:"#D1D5DB", badge:null,
+    features:["1 tweet/month","Basic analytics","Public profile"] },
+  { id:"bronze", name:"Bronze", price:100,  limit:3,        color:"#92400E", bg:"#FFFBEB", border:"#FCD34D", badge:null,
+    features:["3 tweets/month","Basic analytics","Email support"] },
+  { id:"silver", name:"Silver", price:300,  limit:5,        color:"#374151", bg:"#F3F4F6", border:"#9CA3AF", badge:"Popular",
+    features:["5 tweets/month","Advanced analytics","Priority support"] },
+  { id:"gold",   name:"Gold",   price:1000, limit:Infinity, color:"#B45309", bg:"#FFFBEB", border:"#F59E0B", badge:"Best Value",
+    features:["Unlimited tweets","Full analytics suite","Verified badge","API access"] },
+];
+
+const USER = { name:"Arjun Mehta", email:"arjun.mehta@gmail.com", avatar:"AM" };
+
+/* ── State ──────────────────────────────────────────────── */
+let S = {
+  plan: PLANS[0],
+  tweets: [],
+  draft: "",
+  tab: "feed",
+  payModal: null,    // plan id
+  emailModal: null,  // invoice obj
+  processing: false,
+  method: "card",
+  cardNo: "", expiry: "", cvv: "", upi: "",
+  payError: "",
+  invoice: null,
+  toast: null, toastTimer: null,
+};
+
+/* ── Helpers ────────────────────────────────────────────── */
+function getISTStr() {
+  return new Date().toLocaleTimeString("en-IN", {
+    timeZone:"Asia/Kolkata", hour:"2-digit", minute:"2-digit",
+    second:"2-digit", hour12:true
+  });
+}
+function payAllowed() {
+  const ist = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"}));
+  const h = ist.getHours() + ist.getMinutes()/60;
+  return h >= 10 && h < 11;
+}
+function genInvoiceId() {
+  return "INV-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).substr(2,4).toUpperCase();
+}
+function genPayId() {
+  return "pay_"+Math.random().toString(36).substr(2,14).toUpperCase();
+}
+function fmtDate(d) {
+  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+}
+function showToast(msg, err=false) {
+  clearTimeout(S.toastTimer);
+  S.toast = {msg,err};
+  S.toastTimer = setTimeout(()=>{ S.toast=null; render(); }, 3500);
+}
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ── Render ─────────────────────────────────────────────── */
+function render() {
+  const ist = getISTStr();
+  const winOpen = payAllowed();
+  const limitReached = S.plan.limit !== Infinity && S.tweets.length >= S.plan.limit;
+
+  let html = `
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">T</div>
+      <span class="logo-text">TweetSpace</span>
+    </div>
+    <div class="header-right">
+      <span class="win-badge ${winOpen?"win-open":"win-close"}">${winOpen?"💳 Pay Window Open":"🔒 Pay Window Closed"}</span>
+      <span class="ist-clock">${esc(ist)} IST</span>
+      <div class="avatar">${USER.avatar}</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn ${S.tab==="feed"?"active":""}" onclick="setTab('feed')">🏠 Feed</button>
+    <button class="tab-btn ${S.tab==="plans"?"active":""}" onclick="setTab('plans')">💎 Plans</button>
+    <button class="tab-btn ${S.tab==="billing"?"active":""}" onclick="setTab('billing')">🧾 Billing</button>
+  </div>`;
+
+  /* ──── FEED ──── */
+  if (S.tab === "feed") {
+    html += `
+    <div class="plan-bar">
+      <div class="plan-bar-left">
+        <span class="plan-chip" style="background:${S.plan.color}">${S.plan.name}</span>
+        <span style="font-size:13px;color:#6B7280">
+          ${S.plan.limit===Infinity ? "Unlimited tweets" : `${S.tweets.length}/${S.plan.limit} tweets used`}
+        </span>
+      </div>
+      ${limitReached ? `<button class="upg-alert" onclick="setTab('plans')">Upgrade Now</button>` : ""}
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="composer-avatar">${USER.avatar}</div>
+        <textarea id="draft-area"
+          placeholder="${limitReached?"Upgrade your plan to post more…":"What's happening?"}"
+          ${limitReached?"disabled":""}
+          oninput="onDraftInput(this)"
+          style="opacity:${limitReached?.5:1}">${esc(S.draft)}</textarea>
+      </div>
+      <div class="composer-footer">
+        <span id="char-count" class="char-count ${S.draft.length>250?"warn":""}">${280-S.draft.length} chars left</span>
+        <button class="tweet-btn" onclick="postTweet()" ${(!S.draft.trim()||limitReached)?"disabled":""}>Tweet</button>
+      </div>
+    </div>`;
+
+    if (S.tweets.length === 0) {
+      html += `<div class="empty"><div class="empty-icon">🐦</div><div class="empty-text">No tweets yet. Share something!</div></div>`;
+    } else {
+      S.tweets.forEach(t => {
+        html += `
+        <div class="tweet-card">
+          <div class="tweet-inner">
+            <div class="tweet-avatar">${USER.avatar}</div>
+            <div class="tweet-body">
+              <div class="tweet-meta">
+                <span class="tweet-name">${esc(USER.name)}</span>
+                <span class="tweet-time">${esc(t.time)}</span>
+              </div>
+              <p class="tweet-text">${esc(t.text)}</p>
+              <div class="tweet-actions">
+                <button class="tweet-action" onclick="likeTweet(${t.id})">❤️ ${t.likes}</button>
+                <span class="tweet-action">💬 Reply</span>
+                <span class="tweet-action">🔁 Retweet</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      });
+    }
+  }
+
+  /* ──── PLANS ──── */
+  if (S.tab === "plans") {
+    html += `
+    <div class="plans-header">
+      <div class="plans-title">Subscription Plans</div>
+      <div class="plans-sub">Upgrade anytime. Payments accepted 10:00–11:00 AM IST only.</div>
+    </div>
+    <div class="plans-grid">`;
+
+    PLANS.forEach(p => {
+      const isActive = S.plan.id === p.id;
+      html += `
+      <div class="plan-card" style="border-color:${p.border};background:${isActive?p.bg:"#fff"};${isActive?`box-shadow:0 0 0 3px ${p.border}50`:""}"
+           onclick="${!isActive&&p.price>0?`openPayModal('${p.id}')`:""}" >
+        ${p.badge ? `<span class="plan-badge" style="background:${p.color}">${p.badge}</span>` : ""}
+        ${isActive ? `<span class="plan-active-tag" style="background:${p.color}">ACTIVE</span>` : ""}
+        <div class="plan-name-label" style="color:${p.color}">${p.name}</div>
+        <div class="plan-price">${p.price===0?"Free":"₹"+p.price}<span>${p.price>0?"/mo":""}</span></div>
+        <span class="plan-limit-chip" style="color:${p.color};background:${p.bg};border-color:${p.border}">
+          ${p.limit===Infinity?"Unlimited":""+p.limit+" tweet"+(p.limit>1?"s":"")+"/mo"}
+        </span>
+        <ul class="plan-features">
+          ${p.features.map(f=>`<li><span class="check" style="color:${p.color}">✓</span>${esc(f)}</li>`).join("")}
+        </ul>
+        ${!isActive&&p.price>0 ? `<button class="upg-btn" style="background:${p.color}" onclick="event.stopPropagation();openPayModal('${p.id}')">Upgrade</button>` : ""}
+        ${isActive ? `<div class="plan-current-tag" style="color:${p.color}">✓ ${p.price===0?"Active (Free)":"Current Plan"}</div>` : ""}
+      </div>`;
+    });
+
+    html += `</div>
+    <div class="pay-info">
+      ⏰ <strong>Payment Window:</strong> 10:00 AM – 11:00 AM IST daily.
+      Transactions outside this window are blocked.<br>
+      Current IST: <strong>${esc(ist)}</strong> &nbsp;·&nbsp;
+      Status: <strong style="color:${winOpen?"#166534":"#991B1B"}">${winOpen?"OPEN":"CLOSED"}</strong>
+    </div>`;
+  }
+
+  /* ──── BILLING ──── */
+  if (S.tab === "billing") {
+    const left = S.plan.limit === Infinity ? "∞" : Math.max(0, S.plan.limit - S.tweets.length);
+    html += `
+    <div class="billing-title">Billing & Usage</div>
+    <div class="metrics-grid">
+      ${[["Current Plan",S.plan.name],["Monthly Cost",S.plan.price===0?"Free":"₹"+S.plan.price],["Tweets Used",""+S.tweets.length],["Tweets Left",""+left]].map(([k,v])=>`
+      <div class="metric-card">
+        <div class="metric-label">${k}</div>
+        <div class="metric-value">${esc(v)}</div>
+      </div>`).join("")}
+    </div>`;
+
+    if (S.invoice) {
+      const inv = S.invoice;
+      html += `
+      <div class="invoice-section-title">Last Invoice</div>
+      <div class="invoice-card">
+        <div class="invoice-grid">
+          ${[["Invoice ID",inv.id],["Payment ID",inv.paymentId],["Plan",inv.plan+" Plan"],["Amount","₹"+inv.amount],["Date",inv.date],["Valid Until",inv.validUntil]].map(([k,v])=>`
+          <div>
+            <div class="invoice-field-label">${k}</div>
+            <div class="invoice-field-value">${esc(v)}</div>
+          </div>`).join("")}
+        </div>
+        <div class="invoice-email-notice">📧 Invoice emailed to <strong>${esc(inv.email)}</strong></div>
+      </div>`;
+    } else {
+      html += `<div class="empty"><div class="empty-icon">🧾</div><div class="empty-text">No invoices yet. Upgrade a plan to see billing history.</div></div>`;
+    }
+  }
+
+  /* ──── PAYMENT MODAL ──── */
+  if (S.payModal) {
+    const plan = PLANS.find(p => p.id === S.payModal);
+    const allowed = payAllowed();
+    html += `<div class="overlay" onclick="overlayClose(event)"><div class="modal" onclick="event.stopPropagation()">`;
+
+    if (S.processing) {
+      html += `
+      <div class="processing-box">
+        <div class="processing-icon">⚡</div>
+        <div class="processing-title">Processing Payment</div>
+        <div class="processing-sub">Connecting to Razorpay gateway…</div>
+        <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+      </div>`;
+    } else {
+      html += `
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Razorpay Checkout</div>
+          <div class="modal-sub">IST: ${esc(ist)}</div>
+        </div>
+        <button class="modal-close" onclick="closePayModal()">✕</button>
+      </div>
+
+      ${!allowed ? `
+      <div class="pay-status-banner closed">
+        <div class="pay-status-title" style="color:#991B1B">🚫 Payment Window Closed</div>
+        <div class="pay-status-body" style="color:#B91C1C">
+          Payments are only allowed <strong>10:00 AM – 11:00 AM IST</strong>.<br>
+          Current: <strong>${esc(ist)}</strong>. Please try again during the window.
+        </div>
+      </div>` : `
+      <div class="pay-status-banner open">
+        <span>✅</span>
+        <span style="font-size:12px;color:#166534">Payment window is <strong>open</strong> until 11:00 AM IST</span>
+      </div>`}
+
+      <div class="pay-plan-row">
+        <div>
+          <div class="pay-plan-name">${plan.name} Plan</div>
+          <div class="pay-plan-sub">Monthly subscription</div>
+        </div>
+        <div class="pay-plan-amt">₹${plan.price}</div>
+      </div>
+
+      <div class="method-toggle">
+        <button class="method-btn ${S.method==="card"?"active":"inactive"}" onclick="setMethod('card')">💳 Card</button>
+        <button class="method-btn ${S.method==="upi"?"active":"inactive"}" onclick="setMethod('upi')">📱 UPI</button>
+      </div>
+
+      ${S.method==="card" ? `
+      <div class="field-group">
+        <label class="field-label">Card Number</label>
+        <input type="text" id="f-card" value="${esc(S.cardNo)}" oninput="fmtCard(this)" placeholder="1234 5678 9012 3456" maxlength="19">
+      </div>
+      <div class="field-row">
+        <div>
+          <label class="field-label">Expiry MM/YY</label>
+          <input type="text" id="f-exp" value="${esc(S.expiry)}" oninput="fmtExp(this)" placeholder="MM/YY" maxlength="5">
+        </div>
+        <div>
+          <label class="field-label">CVV</label>
+          <input type="password" id="f-cvv" value="${esc(S.cvv)}" oninput="S.cvv=this.value.replace(/\\D/g,'').slice(0,4)" placeholder="123" maxlength="4">
+        </div>
+      </div>` : `
+      <div class="field-group">
+        <label class="field-label">UPI ID</label>
+        <input type="text" id="f-upi" value="${esc(S.upi)}" oninput="S.upi=this.value" placeholder="yourname@upi">
+      </div>`}
+
+      ${S.payError ? `<div class="pay-error">${esc(S.payError)}</div>` : ""}
+
+      <button class="pay-action-btn ${allowed?"allowed":"blocked"}" onclick="doPay()">
+        ${allowed ? `Pay ₹${plan.price}` : "Payment Window Closed"}
+      </button>
+      <div class="pay-secure-note">🔒 Secured by Razorpay &nbsp;·&nbsp; 10:00–11:00 AM IST only</div>`;
+    }
+
+    html += `</div></div>`;
+  }
+
+  /* ──── EMAIL MODAL ──── */
+  if (S.emailModal) {
+    const inv = S.emailModal;
+    html += `
+    <div class="overlay" onclick="overlayClose(event)">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:22px">📧</span>
+            <div>
+              <div class="modal-title">Invoice Email Sent!</div>
+              <div class="modal-sub">to ${esc(inv.email)}</div>
+            </div>
+          </div>
+          <button class="modal-close" onclick="closeEmail()">✕</button>
+        </div>
+        <div style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden">
+          <div class="email-from-bar">
+            <div class="email-from-label">FROM</div>
+            <div class="email-from-addr">TweetSpace Billing &lt;billing@tweetspace.in&gt;</div>
+          </div>
+          <div class="email-subject-bar">
+            <div class="email-subject-label">SUBJECT</div>
+            <div class="email-subject-text">🧾 Invoice ${esc(inv.id)} — ${esc(inv.plan)} Plan Subscription</div>
+          </div>
+          <div class="email-body">
+            <p>Hi <strong>${esc(inv.userName)}</strong>,</p>
+            <p>Thank you for subscribing to the <strong>${esc(inv.plan)} Plan</strong> on TweetSpace. Your payment has been received successfully.</p>
+            <div class="email-inv-grid">
+              ${[["Invoice ID",inv.id],["Payment ID",inv.paymentId],["Plan",inv.plan+" Plan"],["Amount","₹"+inv.amount],["Date",inv.date],["Valid Until",inv.validUntil],["Tweet Limit",inv.tweetLimit],["Status","✅ Paid"]].map(([k,v])=>`
+              <div>
+                <div class="email-inv-key">${k}</div>
+                <div class="email-inv-val">${esc(v)}</div>
+              </div>`).join("")}
+            </div>
+            <p>Keep this email for your records. For support, reply to this email or visit our help center.</p>
+          </div>
+        </div>
+        <button class="email-close-btn" onclick="closeEmail()">Done</button>
+      </div>
+    </div>`;
+  }
+
+  /* ──── TOAST ──── */
+  if (S.toast) {
+    html += `<div class="toast" style="background:${S.toast.err?"#DC2626":"#1a1a2e"}">${esc(S.toast.msg)}</div>`;
+  }
+
+  document.getElementById("app").innerHTML = html;
+}
+
+/* ── Actions ────────────────────────────────────────────── */
+function setTab(t) { S.tab = t; render(); }
+
+function onDraftInput(el) {
+  S.draft = el.value.slice(0, 280);
+  const cc = document.getElementById("char-count");
+  if (cc) {
+    cc.textContent = (280 - S.draft.length) + " chars left";
+    cc.className = "char-count" + (S.draft.length > 250 ? " warn" : "");
+  }
+}
+
+function postTweet() {
+  if (!S.draft.trim()) return;
+  if (S.plan.limit !== Infinity && S.tweets.length >= S.plan.limit) {
+    showToast("Tweet limit reached! Upgrade to post more. 🔒", true);
+    return;
+  }
+  S.tweets.unshift({
+    id: Date.now(),
+    text: S.draft.trim(),
+    time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),
+    likes: 0
+  });
+  S.draft = "";
+  render();
+  showToast("Tweet posted! 🎉");
+}
+
+function likeTweet(id) {
+  S.tweets = S.tweets.map(t => t.id === id ? {...t, likes: t.likes+1} : t);
+  render();
+}
+
+function openPayModal(id) {
+  S.payModal = id; S.payError = ""; S.processing = false;
+  S.cardNo = ""; S.expiry = ""; S.cvv = ""; S.upi = ""; S.method = "card";
+  render();
+}
+function closePayModal() { S.payModal = null; S.processing = false; render(); }
+function overlayClose(e) { if (e.target === e.currentTarget) { closePayModal(); closeEmail(); } }
+function setMethod(m) { S.method = m; render(); }
+
+function fmtCard(el) {
+  let v = el.value.replace(/\D/g,"").slice(0,16);
+  v = v.replace(/(.{4})/g,"$1 ").trim();
+  el.value = v; S.cardNo = v;
+}
+function fmtExp(el) {
+  let v = el.value.replace(/\D/g,"").slice(0,4);
+  if (v.length > 2) v = v.slice(0,2) + "/" + v.slice(2);
+  el.value = v; S.expiry = v;
+}
+
+function doPay() {
+  if (!payAllowed()) { S.payError = "Payments only allowed 10:00–11:00 AM IST."; render(); return; }
+  if (S.method === "card") {
+    const cn = S.cardNo.replace(/\s/g,"");
+    if (cn.length < 16) { S.payError = "Enter a valid 16-digit card number."; render(); return; }
+    if (!/^\d{2}\/\d{2}$/.test(S.expiry)) { S.payError = "Enter expiry as MM/YY."; render(); return; }
+    if (S.cvv.length < 3) { S.payError = "Enter a valid CVV (3–4 digits)."; render(); return; }
+  } else {
+    if (!S.upi.includes("@")) { S.payError = "Enter a valid UPI ID (e.g. name@upi)."; render(); return; }
+  }
+  S.payError = ""; S.processing = true; render();
+
+  setTimeout(() => {
+    const plan = PLANS.find(p => p.id === S.payModal);
+    const now  = new Date();
+    const nxt  = new Date(now); nxt.setMonth(nxt.getMonth()+1);
+    const inv = {
+      id: genInvoiceId(), paymentId: genPayId(),
+      plan: plan.name, amount: plan.price,
+      email: USER.email, userName: USER.name,
+      date: fmtDate(now), validUntil: fmtDate(nxt),
+      tweetLimit: plan.limit === Infinity ? "Unlimited" : plan.limit + " tweets",
+    };
+    S.plan = plan; S.invoice = inv;
+    S.payModal = null; S.processing = false; S.emailModal = inv;
+    render();
+    showToast("🎉 Upgraded to " + plan.name + " Plan!");
+  }, 2200);
+}
+
+function closeEmail() { S.emailModal = null; S.tab = "billing"; render(); }
+
+/* ── Init + Clock ───────────────────────────────────────── */
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>
